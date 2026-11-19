@@ -10,7 +10,7 @@ import {
 } from "react";
 
 import { useAnimatedDatamosh } from "@/hooks/use_animated_datamosh";
-import { loadBase64ToCanvas } from "@/lib/file";
+import { loadBlobToCanvas } from "@/lib/file";
 
 import { useMoshCanvas } from "./canvas";
 
@@ -26,11 +26,11 @@ export const MoshStateProvider = ({ children }: PropsWithChildren) => {
   const [enabled, setEnabled] = useState(false);
 
   const handleLoadContent = useCallback(
-    async (content: string, mimeType: string) => {
+    async (imageBlob: Blob) => {
       setEnabled(true);
       const canvas = moshCanvas.ref.current;
       if (canvas) {
-        await loadBase64ToCanvas(canvas, content, mimeType);
+        await loadBlobToCanvas(canvas, imageBlob);
       }
     },
     [moshCanvas],
