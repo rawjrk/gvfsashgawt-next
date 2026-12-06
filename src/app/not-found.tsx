@@ -1,34 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
-import { APPLE_TREE } from "@/constants/backgrounds";
 import { NotFoundPageContent } from "@/features/not-found";
-import { assetUrl } from "@/lib/asset";
-import { fetchBlob } from "@/lib/blob";
-import { DatamoshedImage } from "@/lib/datamosh";
+import { useBackgroundDatamosh } from "@/hooks/use_background_datamosh";
 
 export default function NotFound() {
-  const datamoshedImage = useRef(new DatamoshedImage());
+  const { datamoshBackground, imageLoaded } = useBackgroundDatamosh();
 
   useEffect(() => {
-    const di = datamoshedImage.current;
-
-    const datamoshBackground = () => {
-      const url = di.generateMoshedObjectUrl();
-      document.body.style.background = `url("${url}")`;
-    };
-
-    const loadImageAsset = async () => {
-      const appleTreeImageUrl = assetUrl(APPLE_TREE.COLOR.url);
-      const imgBlob = await fetchBlob(appleTreeImageUrl);
-      await di.loadFromBlob(imgBlob);
-    };
-
-    loadImageAsset().then(() => {
-      di.setDatamoshRange(...APPLE_TREE.COLOR.range);
-      datamoshBackground();
-    });
+    if (!imageLoaded) return;
 
     window.addEventListener("click", datamoshBackground);
     window.addEventListener("keypress", datamoshBackground);
@@ -36,9 +17,8 @@ export default function NotFound() {
     return () => {
       window.removeEventListener("click", datamoshBackground);
       window.removeEventListener("keypress", datamoshBackground);
-      di.dispose();
     };
-  }, []);
+  }, [datamoshBackground, imageLoaded]);
 
   return <NotFoundPageContent />;
 }

@@ -25,7 +25,11 @@ export class DatamoshedImage {
   private _moshedBytes: [number, number] = [0, 1];
   /** Range currently randomized inside `_working`. */
   private _dirtyBytes: [number, number] = [0, 0];
+  /** Object URL last passed to `apply` in `renderDecodedFrame`. */
   private _objectUrl?: string;
+  private _decoding = false;
+  /** Bumped by `dispose()` so in-flight decodes know to drop their frame. */
+  private _generation = 0;
 
   async loadFromBlob(imageBlob: Blob) {
     const mimeType = getImageMimeType(imageBlob);
@@ -88,18 +92,53 @@ export class DatamoshedImage {
   }
 
   /**
-   * Generates a moshed frame and returns an object URL for it (e.g. for CSS
-   * `background-image`). The URL from the previous call is revoked, so only
-   * one URL is alive at a time; call `dispose()` when done.
+   * Generates a moshed frame, waits until the browser has decoded it, and only
+   * then hands its object URL to `apply` (e.g. to set a CSS `background`).
+   *
+   * Swapping in an undecoded `blob:` URL makes the browser drop the current
+   * image while the new one loads, which shows up as flicker. Decoding first
+   * keeps the previous frame on screen until the next one is ready to paint.
+   *
+   * Resolves to `false` without calling `apply` when the frame is skipped:
+   * another frame is still decoding, the moshed bytes cannot be decoded, or
+   * `dispose()` was called meanwhile. The URL passed to the previous `apply`
+   * is revoked once the new one is applied; call `dispose()` when done.
    */
-  generateMoshedObjectUrl(): string {
+  async renderDecodedFrame(apply: (url: string) => void): Promise<boolean> {
+    if (this._decoding) {
+      return false;
+    }
+    this._decoding = true;
+    const generation = this._generation;
     const url = URL.createObjectURL(this.generateMoshedBlob());
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+    } catch {
+      URL.revokeObjectURL(url);
+      return false;
+    } finally {
+      this._decoding = false;
+    }
+
+    if (generation !== this._generation) {
+      URL.revokeObjectURL(url);
+      return false;
+    }
+
+    apply(url);
     this._revokeObjectUrl();
     this._objectUrl = url;
-    return url;
+    return true;
   }
 
+  /**
+   * Revokes the last applied URL and drops any frame still decoding. The
+   * instance stays usable afterwards (React may re-run an effect with it).
+   */
   dispose() {
+    this._generation++;
     this._revokeObjectUrl();
   }
 
