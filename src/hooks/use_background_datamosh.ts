@@ -18,6 +18,8 @@ export const useBackgroundDatamosh = () => {
   useEffect(() => {
     const safeDatamoshedImage = datamoshedImage.current;
 
+    let cancelled = false;
+
     const loadImageAsset = async () => {
       const appleTreeImageUrl = assetUrl(APPLE_TREE.COLOR.url);
       const imgBlob = await fetchBlob(appleTreeImageUrl);
@@ -25,12 +27,14 @@ export const useBackgroundDatamosh = () => {
     };
 
     loadImageAsset().then(() => {
+      if (cancelled) return;
       datamoshedImage.current.setDatamoshRange(...APPLE_TREE.COLOR.range);
       datamoshBackground();
       setLoaded(true);
     });
 
     return () => {
+      cancelled = true;
       safeDatamoshedImage.dispose();
     };
   }, [datamoshBackground]);
