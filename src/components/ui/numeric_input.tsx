@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-
+import { useValidated } from "@/hooks/use_validated";
 import { cn } from "@/lib/cn";
 import { formatPadded, sanitizeNumeric, toDecimalLength } from "@/lib/numeric";
 import { ElementProps } from "@/types/elements";
@@ -30,35 +29,28 @@ export function NumericInput({
   const toFormatted = (value: number) => formatPadded(value, decimals);
   const charWidth = decimals + 2;
 
-  const [draft, setDraft] = useState<string | null>(null);
-
-  const isEditing = draft !== null;
-
-  const parsed = isEditing ? Number(draft) : value;
-
-  const isValid =
-    draft !== "" && Number.isInteger(parsed) && parsed >= min && parsed <= max;
-
-  const commit = () => {
-    if (isEditing && isValid && parsed !== value) {
-      onChange(parsed);
-    }
-    setDraft(null);
-  };
+  const { setDraft, isValid, formatted, commit, revert } = useValidated({
+    value,
+    onChange,
+    validate: (value: number) =>
+      Number.isInteger(value) && value >= min && value <= max,
+    toParsed: (draft) => Number(draft),
+    toFormatted,
+  });
 
   return (
     <input
       type="text"
       inputMode="numeric"
       autoComplete="off"
-      value={draft ?? toFormatted(value)}
+      value={formatted}
       onChange={(event) =>
         setDraft(sanitizeNumeric(event.target.value, min < 0))
       }
       onBlur={commit}
       onKeyDown={(event) => {
         if (event.key === "Enter") commit();
-        if (event.key === "Escape") setDraft(null);
+        if (event.key === "Escape") revert();
       }}
       aria-invalid={!isValid}
       title={`${min}–${max}`}
