@@ -1,11 +1,11 @@
 "use client";
 
-import { ComponentProps, useMemo } from "react";
+import { ComponentProps } from "react";
 
 import { cn } from "@/lib/cn";
-import { formatValue, toDecimalLength } from "@/lib/numeric";
 
 import { Button } from "./button";
+import { NumericInput } from "./numeric_input";
 import { Slider } from "./slider";
 
 type Props = {
@@ -33,11 +33,6 @@ export function DoubleSlider({
   locked,
   onToggleLocked,
 }: Props) {
-  const decimals = toDecimalLength(rangeMax);
-
-  const fromDisplay = formatValue(from, decimals);
-  const toDisplay = formatValue(to, decimals);
-
   return (
     <div
       className={cn(
@@ -47,7 +42,7 @@ export function DoubleSlider({
     >
       <SpecialSlider
         inverted={true}
-        label={`from: ${fromDisplay}`}
+        label="from"
         value={from}
         onChange={onFromChangeAction}
         min={rangeMin}
@@ -58,7 +53,7 @@ export function DoubleSlider({
       />
       <SpecialSlider
         inverted={false}
-        label={`..to: ${toDisplay}`}
+        label="..to"
         value={to}
         onChange={onToChangeAction}
         min={rangeMin}
@@ -76,6 +71,8 @@ interface SpecialSliderProps extends ComponentProps<typeof Slider> {
   onChange: (value: number) => void;
   locked?: boolean;
   onToggleLocked?: () => void;
+  min: number;
+  max: number;
 }
 
 function SpecialSlider({
@@ -90,6 +87,15 @@ function SpecialSlider({
 
   return (
     <Slider value={value} onChange={onChange} {...props}>
+      :
+      <NumericInput
+        name={props.label}
+        value={value}
+        onChange={onChange}
+        min={props.min}
+        max={props.max}
+        disabled={props.disabled}
+      />
       <Button onClick={decrement}>[-]</Button>{" "}
       <Button onClick={increment}>[+]</Button>{" "}
       {!!onToggleLocked && <Button onClick={onToggleLocked}>[L]</Button>}
