@@ -49,18 +49,19 @@ export function DoubleSlider({
       )}
     >
       <Slider
+        inverted={true}
         label={`from: ${fromDisplay}`}
-        style={{ direction: "rtl" }} // must be reversed to look logically
-        value={-from}
-        onChange={(event) => onFromChangeAction(-event.target.value)}
-        min={-rangeMax}
-        max={-rangeMin}
+        value={from}
+        onChange={onFromChangeAction}
+        min={rangeMin}
+        max={rangeMax}
         disabled={disabled}
       />
       <Slider
+        inverted={false}
         label={`..to: ${toDisplay}`}
         value={to}
-        onChange={(event) => onToChangeAction(+event.target.value)}
+        onChange={onToChangeAction}
         min={rangeMin}
         max={rangeMax}
         disabled={disabled}
