@@ -27,16 +27,16 @@ export const getImageMimeType = (fileOrBlob: unknown): ImageMimeType => {
 
     switch (ext) {
       case "jpg":
-        return `image/${ImageType.jpeg}`;
+        return `image/${ImageType.JPEG}`;
 
-      case ImageType.apng:
-      case ImageType.avif:
-      case ImageType.bmp:
-      case ImageType.gif:
-      case ImageType.jpeg:
-      case ImageType.png:
-      case ImageType.tiff:
-      case ImageType.webp:
+      case ImageType.APNG:
+      case ImageType.AVIF:
+      case ImageType.BMP:
+      case ImageType.GIF:
+      case ImageType.JPEG:
+      case ImageType.PNG:
+      case ImageType.TIFF:
+      case ImageType.WEBP:
         return `image/${ext}`;
 
       default:

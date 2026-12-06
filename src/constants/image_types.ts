@@ -1,14 +1,14 @@
 import { ValueOf } from "@/types/utils";
 
 export const ImageType = {
-  apng: "apng",
-  avif: "avif",
-  bmp: "bmp",
-  gif: "gif",
-  jpeg: "jpeg",
-  png: "png",
-  tiff: "tiff",
-  webp: "webp",
+  APNG: "apng",
+  AVIF: "avif",
+  BMP: "bmp",
+  GIF: "gif",
+  JPEG: "jpeg",
+  PNG: "png",
+  TIFF: "tiff",
+  WEBP: "webp",
 };
 export type ImageType = ValueOf<typeof ImageType>;
 
