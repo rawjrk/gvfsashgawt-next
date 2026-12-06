@@ -1,4 +1,7 @@
-export const fetchBlob = async (url: string): Promise<Blob> => {
-  const response = await fetch(url);
+export const fetchBlob = async (
+  url: string,
+  init?: RequestInit,
+): Promise<Blob> => {
+  const response = await fetch(url, init);
   return response.blob();
 };
