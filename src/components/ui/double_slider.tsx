@@ -3,6 +3,7 @@
 import { ComponentProps, useMemo } from "react";
 
 import { cn } from "@/lib/cn";
+import { formatValue, toDecimalLength } from "@/lib/numeric";
 
 import { Button } from "./button";
 import { Slider } from "./slider";
@@ -32,19 +33,10 @@ export function DoubleSlider({
   locked,
   onToggleLocked,
 }: Props) {
-  const maxDecimalLength = useMemo(() => {
-    return Math.floor(Math.log10(rangeMax || 1)) + 1;
-  }, [rangeMax]);
+  const decimals = toDecimalLength(rangeMax);
 
-  const fromDisplay = useMemo(
-    () => from.toString().padStart(maxDecimalLength, "0"),
-    [from, maxDecimalLength],
-  );
-
-  const toDisplay = useMemo(
-    () => to.toString().padStart(maxDecimalLength, "0"),
-    [to, maxDecimalLength],
-  );
+  const fromDisplay = formatValue(from, decimals);
+  const toDisplay = formatValue(to, decimals);
 
   return (
     <div
