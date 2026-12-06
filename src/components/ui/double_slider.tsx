@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { ComponentProps, useMemo } from "react";
 
 import { cn } from "@/lib/cn";
 
+import { Button } from "./button";
 import { Slider } from "./slider";
 
 type Props = {
@@ -15,6 +16,8 @@ type Props = {
   rangeMax: number;
   hasError?: boolean;
   disabled?: boolean;
+  locked?: boolean;
+  onToggleLocked?: () => void;
 };
 
 export function DoubleSlider({
@@ -26,6 +29,8 @@ export function DoubleSlider({
   rangeMax,
   hasError = false,
   disabled = false,
+  locked,
+  onToggleLocked,
 }: Props) {
   const maxDecimalLength = useMemo(() => {
     return Math.floor(Math.log10(rangeMax || 1)) + 1;
@@ -48,7 +53,7 @@ export function DoubleSlider({
         hasError ? "text-red-500" : "text-foreground",
       )}
     >
-      <Slider
+      <SpecialSlider
         inverted={true}
         label={`from: ${fromDisplay}`}
         value={from}
@@ -56,8 +61,10 @@ export function DoubleSlider({
         min={rangeMin}
         max={rangeMax}
         disabled={disabled}
+        locked={locked}
+        onToggleLocked={onToggleLocked}
       />
-      <Slider
+      <SpecialSlider
         inverted={false}
         label={`..to: ${toDisplay}`}
         value={to}
@@ -65,7 +72,35 @@ export function DoubleSlider({
         min={rangeMin}
         max={rangeMax}
         disabled={disabled}
+        locked={locked}
+        onToggleLocked={onToggleLocked}
       />
     </div>
+  );
+}
+
+interface SpecialSliderProps extends ComponentProps<typeof Slider> {
+  value: number;
+  onChange: (value: number) => void;
+  locked?: boolean;
+  onToggleLocked?: () => void;
+}
+
+function SpecialSlider({
+  value,
+  onChange,
+  locked = false,
+  onToggleLocked,
+  ...props
+}: SpecialSliderProps) {
+  const increment = () => onChange(value + 1);
+  const decrement = () => onChange(value - 1);
+
+  return (
+    <Slider value={value} onChange={onChange} {...props}>
+      <Button onClick={decrement}>[-]</Button>{" "}
+      <Button onClick={increment}>[+]</Button>{" "}
+      {!!onToggleLocked && <Button onClick={onToggleLocked}>[L]</Button>}
+    </Slider>
   );
 }

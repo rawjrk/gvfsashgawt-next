@@ -14,6 +14,7 @@ interface SliderProps
 }
 
 export function Slider({
+  children,
   className,
   style,
   label: title,
@@ -28,7 +29,7 @@ export function Slider({
 
   return (
     <div>
-      <label htmlFor={id}>{title}</label>
+      <label htmlFor={id}>{title}</label> {children}
       <input
         id={id}
         className={cn("w-full", className)}
