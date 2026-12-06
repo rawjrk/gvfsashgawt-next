@@ -4,6 +4,8 @@ import { useMemo } from "react";
 
 import { cn } from "@/lib/cn";
 
+import { Slider } from "./slider";
+
 type Props = {
   from: number;
   to: number;
@@ -46,31 +48,23 @@ export function DoubleSlider({
         hasError ? "text-red-500" : "text-foreground",
       )}
     >
-      <label>
-        from: {fromDisplay}
-        <input
-          className="w-full"
-          style={{ direction: "rtl" }} // must be reversed to look logically
-          value={-from}
-          onChange={(event) => onFromChangeAction(-event.target.value)}
-          type="range"
-          min={-rangeMax}
-          max={-rangeMin}
-          disabled={disabled}
-        />
-      </label>
-      <label>
-        ..to: {toDisplay}
-        <input
-          className="w-full"
-          value={to}
-          onChange={(event) => onToChangeAction(+event.target.value)}
-          type="range"
-          min={rangeMin}
-          max={rangeMax}
-          disabled={disabled}
-        />
-      </label>
+      <Slider
+        label={`from: ${fromDisplay}`}
+        style={{ direction: "rtl" }} // must be reversed to look logically
+        value={-from}
+        onChange={(event) => onFromChangeAction(-event.target.value)}
+        min={-rangeMax}
+        max={-rangeMin}
+        disabled={disabled}
+      />
+      <Slider
+        label={`..to: ${toDisplay}`}
+        value={to}
+        onChange={(event) => onToChangeAction(+event.target.value)}
+        min={rangeMin}
+        max={rangeMax}
+        disabled={disabled}
+      />
     </div>
   );
 }
