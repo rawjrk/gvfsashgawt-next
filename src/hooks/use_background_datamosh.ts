@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 
 import { APPLE_TREE } from "@/constants/backgrounds";
-import { assetUrl } from "@/lib/asset";
+import { asset, assetUrl } from "@/lib/asset";
 import { fetchBlob } from "@/lib/blob";
 import { DatamoshedImage } from "@/lib/datamosh";
 import { isAbortError } from "@/lib/error";
 
 export const useBackgroundDatamosh = () => {
+  preload(asset(APPLE_TREE.COLOR.url), {
+    as: "fetch",
+    crossOrigin: "anonymous",
+  });
+
   const datamoshedImage = useRef(new DatamoshedImage());
   const [loaded, setLoaded] = useState(false);
 
