@@ -13,10 +13,21 @@ export default function Home() {
   useEffect(() => {
     if (!imageLoaded) return;
 
-    const interval = setInterval(datamoshBackground, ANIMATION_INTERVAL_MS);
+    let frameId = 0;
+    let lastMoshAt = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - lastMoshAt;
+      if (elapsed >= ANIMATION_INTERVAL_MS) {
+        lastMoshAt = now - (elapsed % ANIMATION_INTERVAL_MS);
+        datamoshBackground();
+      }
+      frameId = requestAnimationFrame(tick);
+    };
+    frameId = requestAnimationFrame(tick);
 
     return () => {
-      clearInterval(interval);
+      cancelAnimationFrame(frameId);
     };
   }, [datamoshBackground, imageLoaded]);
 
