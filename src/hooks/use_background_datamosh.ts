@@ -4,6 +4,7 @@ import { APPLE_TREE } from "@/constants/backgrounds";
 import { assetUrl } from "@/lib/asset";
 import { fetchBlob } from "@/lib/blob";
 import { DatamoshedImage } from "@/lib/datamosh";
+import { isAbortError } from "@/lib/error";
 
 export const useBackgroundDatamosh = () => {
   const datamoshedImage = useRef(new DatamoshedImage());
@@ -19,22 +20,34 @@ export const useBackgroundDatamosh = () => {
     const safeDatamoshedImage = datamoshedImage.current;
 
     let cancelled = false;
+    const abortController = new AbortController();
 
     const loadImageAsset = async () => {
-      const appleTreeImageUrl = assetUrl(APPLE_TREE.COLOR.url);
-      const imgBlob = await fetchBlob(appleTreeImageUrl);
+      const imgUrl = assetUrl(APPLE_TREE.COLOR.url);
+
+      const imgBlob = await fetchBlob(imgUrl, {
+        signal: abortController.signal,
+      });
+
       await datamoshedImage.current.loadFromBlob(imgBlob);
     };
 
-    loadImageAsset().then(() => {
-      if (cancelled) return;
-      datamoshedImage.current.setDatamoshRange(...APPLE_TREE.COLOR.range);
-      datamoshBackground();
-      setLoaded(true);
-    });
+    void loadImageAsset()
+      .then(() => {
+        if (cancelled) return;
+        datamoshedImage.current.setDatamoshRange(...APPLE_TREE.COLOR.range);
+        datamoshBackground();
+        setLoaded(true);
+      })
+      .catch((error) => {
+        if (!isAbortError(error)) {
+          console.error("Unexpected error on loading asset:", error);
+        }
+      });
 
     return () => {
       cancelled = true;
+      abortController.abort();
       safeDatamoshedImage.dispose();
     };
   }, [datamoshBackground]);
