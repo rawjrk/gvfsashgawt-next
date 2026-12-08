@@ -7,6 +7,7 @@ const hostUrl =
 
 export const SHARED_METADATA = {
   title: "F*ck it! Nothing...",
+  description: "Digiart enjoyer, glitch enthusiast",
   metadataBase: new URL(hostUrl),
   openGraph: {
     title: "GVFSASHGWAT's PAGE",
