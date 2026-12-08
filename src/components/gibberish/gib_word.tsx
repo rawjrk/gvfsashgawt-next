@@ -27,7 +27,13 @@ export function GibWord({
   return (
     <span
       {...props}
-      className={cn("hover:text-primary", className)}
+      className={cn(
+        "hover:text-primary active:text-primary",
+        {
+          "text-primary": content !== title,
+        },
+        className,
+      )}
       onMouseEnter={(e) => {
         setGibberishContent();
         onMouseEnter?.(e);
