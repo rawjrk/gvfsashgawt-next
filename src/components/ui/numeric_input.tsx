@@ -7,8 +7,10 @@ import { ElementProps } from "@/types/elements";
 
 const MIN_PADDED_LENGTH = 5;
 
-interface NumericInputProps
-  extends Omit<ElementProps<"input">, "value" | "onChange" | "min" | "max"> {
+interface NumericInputProps extends Omit<
+  ElementProps<"input">,
+  "value" | "onChange" | "min" | "max"
+> {
   value: number;
   onChange: (value: number) => void;
   min: number;

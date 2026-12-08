@@ -21,19 +21,19 @@ type MoshStateContextType = ReturnType<typeof useAnimatedDatamosh> & {
 const MoshStateContext = createContext<MoshStateContextType | null>(null);
 
 export const MoshStateProvider = ({ children }: PropsWithChildren) => {
-  const moshCanvas = useMoshCanvas();
+  const canvasRef = useMoshCanvas();
 
   const [enabled, setEnabled] = useState(false);
 
   const handleLoadContent = useCallback(
     async (imageBlob: Blob) => {
       setEnabled(true);
-      const canvas = moshCanvas.ref.current;
+      const canvas = canvasRef.current;
       if (canvas) {
         await loadBlobToCanvas(canvas, imageBlob);
       }
     },
-    [moshCanvas],
+    [canvasRef],
   );
 
   const {

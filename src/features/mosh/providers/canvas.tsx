@@ -11,9 +11,7 @@ import {
 import { cn } from "@/lib/cn";
 import { ElementProps } from "@/types/elements";
 
-type MoshCanvasContextType = {
-  ref: RefObject<HTMLCanvasElement | null>;
-};
+type MoshCanvasContextType = RefObject<HTMLCanvasElement | null>;
 
 const MoshCanvasContext = createContext<MoshCanvasContextType | null>(null);
 
@@ -21,7 +19,7 @@ export const MoshCanvasProvider = ({ children }: PropsWithChildren) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   return (
-    <MoshCanvasContext.Provider value={{ ref: canvasRef }}>
+    <MoshCanvasContext.Provider value={canvasRef}>
       {children}
     </MoshCanvasContext.Provider>
   );
@@ -40,8 +38,8 @@ type MoshCanvasElementProps = ElementProps<"canvas"> & {
 };
 
 export function MoshCanvasElement({ ...props }: MoshCanvasElementProps) {
-  const moshCanvas = useMoshCanvas();
-  return <canvas ref={moshCanvas.ref} {...props} />;
+  const canvasRef = useMoshCanvas();
+  return <canvas ref={canvasRef} {...props} />;
 }
 
 export function MoshCanvasContainer({

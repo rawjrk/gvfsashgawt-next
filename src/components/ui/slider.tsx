@@ -3,8 +3,10 @@ import { useId } from "react";
 import { cn } from "@/lib/cn";
 import { ElementProps } from "@/types/elements";
 
-interface SliderProps
-  extends Omit<ElementProps<"input">, "value" | "onChange" | "min" | "max"> {
+interface SliderProps extends Omit<
+  ElementProps<"input">,
+  "value" | "onChange" | "min" | "max"
+> {
   value?: number | string | undefined;
   onChange?: (value: number) => void;
   min?: number;
