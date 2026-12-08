@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
 
+import { devHosts } from "./config/dev-hosts";
+
 const basePath = process.env.PAGES_BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: devHosts,
   output: "export",
   basePath,
   images: {
