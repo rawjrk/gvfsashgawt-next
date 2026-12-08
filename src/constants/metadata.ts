@@ -5,7 +5,7 @@ const hostUrl =
     ? "http://localhost:3000"
     : "https://gvfsashgawt.zip";
 
-export const sharedMetadata = {
+export const SHARED_METADATA = {
   title: "F*ck it! Nothing...",
   metadataBase: new URL(hostUrl),
   openGraph: {

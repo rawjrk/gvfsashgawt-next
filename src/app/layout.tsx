@@ -2,10 +2,10 @@ import "./globals.css";
 
 import type { Metadata } from "next";
 
-import { sharedMetadata } from "@/constants/metadata";
+import { SHARED_METADATA } from "@/constants/metadata";
 
 export const metadata: Metadata = {
-  ...sharedMetadata,
+  ...SHARED_METADATA,
 };
 
 export default function RootLayout({
